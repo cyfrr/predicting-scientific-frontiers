@@ -6,7 +6,7 @@
 <title>Predicting Scientific Frontiers using Temporal Hypergraphs</title>
 <meta name="claude:search" content="A searchable atlas of research forecasts for breast cancer, Alzheimer's disease, public health, astronomy and machine learning: predicted papers as sets of concepts, checked against the papers really published. A dense glowing concept web, a topographic map and a rotating 3D terrain of where next year's work will be, a map of what the forecast says will not be studied, papers nobody predicted, gaps, exact single-study examples, ten detailed ideas found a year early, where each field moves next year (rising and fading research areas, questions studied less), and next year's predictions for 2026, made from papers up to 2025.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Source+Sans+3:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE work tool for non-specialists: precise, inviting to play with
    IDEA a star atlas of a field's next year: concepts are stars, the forecast is the weather over them
@@ -80,6 +80,40 @@ footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
 .grow{margin:8px 0 26px}.grow h3{font:600 15px Inter,sans-serif;margin:18px 0 8px}.gcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:14px}.grow-r{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:14px;line-height:1.35}.grow-r .n{grid-column:1}.grow-r .c{grid-column:1;color:var(--dim);font-size:12px}.grow-r .v{grid-column:2;grid-row:1/3;align-self:center;font-weight:600;font-variant-numeric:tabular-nums}.grow-r .ok{color:var(--warm)}.grow-r .no{color:var(--dim)}
 .ten{margin:8px 0 22px}.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(19em,1fr));gap:12px}.idea{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.4}.idea .f{display:block;color:var(--dim);font-size:12px}.idea b{display:block;font-weight:600;margin:4px 0 6px}.idea .c{display:block;color:var(--ink)}.idea .r{display:block;color:var(--dim);font-size:12px;margin-top:6px}
 .tk{margin:8px 0 26px}.tkfig{position:relative;margin:10px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;max-width:900px}.tkfig svg{display:block;width:100%;height:auto;font-family:Inter,sans-serif}.tktip{position:absolute;transform:translate(-50%,-130%);background:#1b1f25;border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:13px;pointer-events:none;white-space:nowrap}.tkpay{max-width:75ch;font-size:17px;margin:14px 0 6px}.tktab summary{cursor:pointer;color:var(--dim);font-size:14px}.tktab table{border-collapse:collapse;font-size:14px;margin-top:6px}.tktab td,.tktab th{padding:3px 12px;border-bottom:1px solid var(--line);text-align:left}
+
+/* restyle 2026-12-14: journal look; figures untouched */
+:root{--bg:#0b0c0e;--line:#2a2d31}
+body{font:17px/1.6 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3,.stats b,.big b{font-family:"Source Serif 4",Georgia,serif;letter-spacing:0}
+h1{font-weight:400;font-size:clamp(30px,3.8vw,46px);line-height:1.1;max-width:22ch;text-wrap:pretty}
+h2{font-weight:600;font-size:26px}
+h3{font-weight:600}
+header.band{border-bottom:1px solid var(--line);padding-bottom:28px}
+.lede{font-size:18px;color:#c3c8ce;max-width:62ch}
+.pick{gap:0;margin-top:18px}
+.pick button,.seg button{border-radius:0;margin:0 -1px -1px 0;background:transparent;font:400 15px "Source Sans 3",sans-serif}
+.pick button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:#0b0c0e}
+.seg{gap:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px 0;background:none;border:0;border-radius:0;border-top:1px solid var(--line);margin-top:24px}
+.stats div{background:none;padding:14px 18px 0;border-left:1px solid var(--line)}
+.stats div:first-child{border-left:0;padding-left:0}
+.stats b{font-weight:400;font-size:clamp(26px,3vw,34px)}
+.tabs{gap:4px 22px;border-bottom:1px solid var(--line);padding-bottom:0;margin:28px 0 22px}
+.tabs a{background:none;border:0;border-radius:0;padding:10px 0;min-height:44px;color:var(--dim);font:400 16px "Source Sans 3",sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{background:none;color:var(--ink);border-bottom-color:var(--ink)}
+select,input[type=search]{border-radius:2px;font-family:"Source Sans 3",sans-serif}
+.card{border-radius:2px;background:transparent}
+.card.on{box-shadow:inset 2px 0 0 var(--red)}
+.chip{border-radius:2px;background:transparent}
+.big{gap:0;border-top:1px solid var(--line)}
+.big div{background:none;border:0;border-radius:0;border-left:1px solid var(--line);padding:12px 18px}
+.big div:first-child{border-left:0;padding-left:0}
+.big b{font-weight:400;font-size:30px}
+.idea,.grow-r{border-radius:2px;background:transparent}
+.tkfig{border-radius:2px}
+.note{font-size:15px}
+.grow h3{font:600 17px "Source Serif 4",Georgia,serif}
 </style>
 </head>
 <body>
