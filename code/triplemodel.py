@@ -10,7 +10,7 @@ from typing import Sequence
 
 import numpy as np
 
-from .cover import all_triples, comb_index, small_int
+from .cover import all_triples, comb_index, csr_rows, triple_csr
 
 EXTRA = False  # PREREG A64: larger-hyperedge features (k_mc.py --hyperedge-features); off for the frozen headline
 EXTRA_FEATURES = ["log_size_mean", "log_size_min", "log_ext_sum", "share_small"]
@@ -78,18 +78,22 @@ def _all_pairs(arrs: Sequence[Sequence[int]], V: int) -> tuple[np.ndarray, np.nd
 
 
 class LazyX:
-    """X132 memory audit (owner D177): the 16-column float32 feature matrix (64 bytes per triple, the largest array of a run) is no longer
-    stored; rows are computed on demand from compact per-triple arrays (20 bytes per triple) with the same expressions, so X[rows] equals
-    the former stored matrix exactly. Supports X[slice], X[index array] and len/shape; X[:] materialises it."""
+    """The feature matrix, computed on demand for the rows asked (X132). 2026-12-23 memory fix: the per-triple counts and ages are no longer
+    stored either; they are computed from the papers of the triple (starts, members). More than 9 in 10 triples occur in one paper, so storing
+    them cost 40 bytes per triple for almost no information. X[rows] equals the former stored matrix exactly.
+    Supports X[slice], X[index array] and len/shape; X[:] materialises it."""
 
-    def __init__(self, uk, V, cnt_all, cb, w730, last_age, first_age, df_all, df0, df1, nh, upk, pc_all, pc0):
-        self.__dict__.update(uk=uk, V=V, cnt_all=cnt_all, cb=cb, w730=w730, last_age=last_age, first_age=first_age, df_all=df_all, df0=df0,
+    def __init__(self, uk, V, starts, members, blocks, ages, df_all, df0, df1, nh, upk, pc_all, pc0):
+        self.__dict__.update(uk=uk, V=V, starts=starts, members=members, blocks=blocks, ages=ages, decay=np.exp(-ages / 730.0), df_all=df_all, df0=df0,
                              df1=df1, nh=nh, upk=upk, pc_all=pc_all, pc0=pc0)
         self.shape = (len(uk), 16)
         self.dtype = np.dtype(np.float32)
 
     def __len__(self):
         return self.shape[0]
+
+    def __array__(self, dtype=None, copy=None):
+        return self[:] if dtype is None else self[:].astype(dtype)
 
     def _pair(self, x, y):
         i = np.searchsorted(self.upk, x * self.V + y)
@@ -99,12 +103,16 @@ class LazyX:
         V, df_all, df0, df1 = self.V, self.df_all, self.df0, self.df1
         u = self.uk[r]
         X = np.empty((len(u), 16), dtype=np.float32)
-        X[:, 0] = np.log1p(self.cnt_all[r])
-        for k in range(3):
-            X[:, 1 + k] = np.log1p(self.cb[r, k].astype(float))
-        X[:, 4] = self.w730[r]
-        X[:, 5] = np.minimum(self.last_age[r], np.float32(1e5))
-        X[:, 6] = self.first_age[r]
+        m, row, begin = csr_rows(self.starts, self.members, r)
+        n = len(u)
+        X[:, 0] = np.log1p(np.bincount(row, minlength=n).astype(float))
+        b = self.blocks[m]
+        for k, sel in enumerate((b == 0, b == 1, (b == 2) | (b == 3))):
+            X[:, 1 + k] = np.log1p(np.bincount(row, weights=sel, minlength=n))
+        X[:, 4] = np.bincount(row, weights=self.decay[m], minlength=n)
+        age = self.ages[m]
+        X[:, 5] = np.minimum(np.minimum.reduceat(age, begin).astype(np.float32), np.float32(1e5)) if n else 0
+        X[:, 6] = np.maximum(np.maximum.reduceat(age, begin), 0.0) if n else 0
         c_ = u % V
         b_ = (u // V) % V
         a_ = u // (V * V)
@@ -120,6 +128,11 @@ class LazyX:
         return X
 
     def __getitem__(self, key):
+        if isinstance(key, tuple):  # X[row, column]
+            r = key[0]
+            return self[[r]][0][key[1]] if np.ndim(r) == 0 and not isinstance(r, slice) else self[r][:, key[1]]
+        if np.ndim(key) == 0 and not isinstance(key, slice):  # X[row]
+            return self[[key]][0]
         n = self.shape[0]
         if isinstance(key, slice):
             idx = np.arange(n)[key]
@@ -152,28 +165,41 @@ def _unique_inverse(tk):
     return uk, inv
 
 
+class LazyCol:
+    """One value per triple, computed from its papers when asked (count, or recency-weighted count)."""
+
+    def __init__(self, starts, members, w=None):
+        self.starts, self.members, self.w = starts, members, w
+
+    def __len__(self):
+        return len(self.starts) - 1
+
+    def __getitem__(self, key):
+        rows = np.arange(len(self))[key] if isinstance(key, slice) else np.asarray(key)
+        one = rows.ndim == 0
+        m, row, _ = csr_rows(self.starts, self.members, np.atleast_1d(rows))
+        out = np.bincount(row, weights=None if self.w is None else self.w[m], minlength=rows.size).astype(float)
+        return out[0] if one else out
+
+    def __array__(self, dtype=None, copy=None):
+        a = np.concatenate([self[slice(s, s + 5_000_000)] for s in range(0, len(self), 5_000_000)] or [np.zeros(0)])
+        return a if dtype is None else a.astype(dtype)
+
+    def astype(self, dtype):
+        return np.asarray(self).astype(dtype)
+
+    def __neg__(self):
+        return -np.asarray(self)
+
+
 def history_table(arrs: Sequence[Sequence[int]], blocks: np.ndarray, ages: np.ndarray, V: int, rel: tuple | None = None, ann: tuple | None = None, gfc: tuple | None = None) -> dict:
     """Unique triples of the history papers (arrs, with block 0 = last year and age in days) and their feature matrix (LazyX, X132)."""
-    tk, to = _all_triples(arrs, V)
-    uk, inv = _unique_inverse(tk)
-    del tk
+    uk, starts, members = triple_csr(arrs, V)
     n = len(uk)
     blocks = np.asarray(blocks)
     ages_f = np.asarray(ages, dtype=float)
-    # per-paper weights looked up through `to` one at a time (X74); compact per-triple arrays instead of a stored X (X132)
-    cnt_all = np.bincount(inv, minlength=n).astype(float)
-    cb = np.empty((n, 3), dtype=np.int32)
-    for col, sel in enumerate((blocks == 0, blocks == 1, (blocks == 2) | (blocks == 3))):
-        cb[:, col] = np.bincount(inv, weights=sel.astype(float)[to], minlength=n)
-    w730 = np.bincount(inv, weights=np.exp(-ages_f / 730.0)[to], minlength=n)
-    age = ages_f[to]
-    ext = np.full(n, np.inf)
-    np.minimum.at(ext, inv, age)
-    last_age = ext.astype(np.float32)
-    ext.fill(0.0)
-    np.maximum.at(ext, inv, age)
-    first_age = ext.astype(np.float32)
-    del age, ext
+    cnt_all = LazyCol(starts, members)
+    w730 = LazyCol(starts, members, np.exp(-ages_f / 730.0))
     df_all = np.zeros(V)
     df0 = np.zeros(V)
     df1 = np.zeros(V)
@@ -186,13 +212,15 @@ def history_table(arrs: Sequence[Sequence[int]], blocks: np.ndarray, ages: np.nd
             df1[h] += 1
     nh = float(len(arrs))
     pk, po = _all_pairs(arrs, V)
-    upk, pinv = np.unique(pk, return_inverse=True)
+    upk, pinv = _unique_inverse(pk)
     pc_all = np.bincount(pinv, minlength=len(upk)).astype(float)
     pc0 = np.bincount(pinv, weights=(blocks == 0).astype(float)[po], minlength=len(upk))
     del pk, po, pinv
-    X = LazyX(uk, V, cnt_all, cb, w730, last_age, first_age, df_all, df0, df1, nh, upk, pc_all, pc0)
+    X = LazyX(uk, V, starts, members, blocks, ages_f, df_all, df0, df1, nh, upk, pc_all, pc0)
     if EXTRA or BORROWED or ANNOUNCE or GROWTHFC:
         X = X[:]
+        inv, to = np.repeat(np.arange(n), np.diff(starts.astype(np.int64))), members
+        cnt_all = np.asarray(cnt_all)
     if EXTRA:
         size = np.array([len(h) for h in arrs], dtype=float)[to]
         size_mean = np.bincount(inv, weights=size, minlength=n) / np.maximum(cnt_all, 1.0)
@@ -205,7 +233,7 @@ def history_table(arrs: Sequence[Sequence[int]], blocks: np.ndarray, ages: np.nd
         from .borrowed import features as borrowed_features
         if rel is None:
             raise ValueError("A65: borrowed features need the relations (parents, neighbours, similarities) of this cutoff")
-        X = np.column_stack([X, borrowed_features(uk, cnt_all, cb[:, 0].astype(float), V, *rel)]).astype(np.float32)
+        X = np.column_stack([X, borrowed_features(uk, cnt_all, np.bincount(inv, weights=(blocks == 0).astype(float)[to], minlength=n), V, *rel)]).astype(np.float32)
     if ANNOUNCE:
         from .announce import features as announce_features
         if ann is None:
@@ -216,18 +244,22 @@ def history_table(arrs: Sequence[Sequence[int]], blocks: np.ndarray, ages: np.nd
         if gfc is None:
             raise ValueError("T210: growth features need the concept and area forecasts of this cutoff")
         X = np.column_stack([X, growth_features(uk, V, *gfc)]).astype(np.float32)
-    return {"keys": uk, "X": X, "inv": inv, "owner": to, "cnt_all": cnt_all, "w730": w730}
+    return {"keys": uk, "X": X, "starts": starts, "members": members, "cnt_all": cnt_all, "w730": w730}
 
 
 def label_triples(uk: np.ndarray, target_arrs: Sequence[Sequence[int]], V: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """For the history triples uk: y = occurs in at least one target paper; also, for every target triple that is a history triple, its position in uk and the target paper it belongs to."""
-    tk, to = _all_triples(target_arrs, V)
-    pos = np.searchsorted(uk, tk)
-    pos[pos >= len(uk)] = 0
-    seen = uk[pos] == tk
     y = np.zeros(len(uk), dtype=bool)
-    y[pos[seen]] = True
-    return y, pos[seen], to[seen], np.arange(len(target_arrs))
+    ps, os_ = [np.zeros(0, dtype=np.int64)], [np.zeros(0, dtype=np.int32)]
+    for s0 in range(0, len(target_arrs) if len(uk) else 0, 2000):  # 2,000 papers at a time (2026-12-23 memory fix)
+        tk, to = _all_triples(target_arrs[s0:s0 + 2000], V)
+        pos = np.searchsorted(uk, tk)
+        pos[pos >= len(uk)] = 0
+        seen = uk[pos] == tk
+        y[pos[seen]] = True
+        ps.append(pos[seen])
+        os_.append(to[seen] + np.int32(s0))
+    return y, np.concatenate(ps), np.concatenate(os_), np.arange(len(target_arrs))
 
 
 def recall_by_rank(score: np.ndarray, pos: np.ndarray, owner: np.ndarray, n_targets: int, y: np.ndarray, Ts: Sequence[int], levels: Sequence[float] = (0.5, 0.6, 0.7, 0.8)) -> dict:

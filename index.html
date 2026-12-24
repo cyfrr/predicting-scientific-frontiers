@@ -114,6 +114,9 @@ select,input[type=search]{border-radius:2px;font-family:"Source Sans 3",sans-ser
 .tkfig{border-radius:2px}
 .note{font-size:15px}
 .grow h3{font:600 17px "Source Serif 4",Georgia,serif}
+.rt{overflow-x:auto;max-width:900px;margin:0 0 6px}.rt table{border-collapse:collapse;width:100%;min-width:34em;font-variant-numeric:tabular-nums}
+.rt th,.rt td{text-align:right;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}.rt th{font-weight:400;font-size:15px;color:var(--dim)}
+.rt th:first-child,.rt td:first-child{text-align:left}.rt td b{font-weight:600}
 </style>
 </head>
 <body>
@@ -128,7 +131,7 @@ select,input[type=search]{border-radius:2px;font-family:"Source Sans 3",sans-ser
 
 <main class="band" style="padding-top:0"><div class="wrap">
   <nav class="tabs" id="tabs">
-    <a href="#next">Next year (2026)</a><a href="#map">Map and search</a><a href="#look">Was this paper predicted?</a><a href="#takeoff">Topics that took off</a><a href="#grow">Where each field moves</a><a href="#ten">Ten ideas found a year early</a><a href="#impact">Impact examples</a><a href="#not">What will not be studied</a><a href="#gaps">Predicted, not yet studied</a><a href="#examples">All single-study matches</a>
+    <a href="#next">Next year (2026)</a><a href="#results">How often it is right</a><a href="#map">Map and search</a><a href="#look">Was this paper predicted?</a><a href="#takeoff">Topics that took off</a><a href="#grow">Where each field moves</a><a href="#ten">Ten ideas found a year early</a><a href="#impact">Impact examples</a><a href="#not">What will not be studied</a><a href="#gaps">Predicted, not yet studied</a><a href="#examples">All single-study matches</a>
   </nav>
   <section id="v-ten" class="ten" hidden>
     <h2>Ten detailed ideas found a year early</h2>
@@ -177,6 +180,30 @@ select,input[type=search]{border-radius:2px;font-family:"Source Sans 3",sans-ser
         <div class="list" id="res"></div>
       </div>
     </div>
+  </section>
+
+  <section id="v-results" hidden>
+    <h2>How often the forecast is right</h2>
+    <p class="note">These are the results of the main list, which tries to name as many of next year's papers as possible with few wrong predictions. The other tabs show a different list, the specific one, whose predictions are narrower. A prediction is right when one paper holds at least three of its four concepts. Here the count is strict: each paper can confirm only one prediction, and each prediction can name only one paper.</p>
+    <h3>2025, the full year (forecast from papers up to 2024)</h3>
+    <div class="rt"><table><thead><tr><th scope="col">Field</th><th scope="col">Papers in 2025</th><th scope="col">Predictions</th><th scope="col">Papers named</th><th scope="col">Came true</th></tr></thead><tbody>
+      <tr><td>Breast cancer</td><td>2,851</td><td>1,941</td><td><b>61.8%</b></td><td><b>90.8%</b></td></tr>
+      <tr><td>Alzheimer's disease</td><td>8,360</td><td>7,359</td><td><b>83.8%</b></td><td><b>95.1%</b></td></tr>
+      <tr><td>Public health</td><td>11,402</td><td>12,078</td><td><b>90.9%</b></td><td><b>85.8%</b></td></tr>
+      <tr><td>Astronomy</td><td>5,172</td><td>4,012</td><td><b>74.4%</b></td><td><b>96.0%</b></td></tr>
+      <tr><td>Machine learning*</td><td>46,908</td><td>36,453</td><td><b>72.7%</b></td><td><b>93.5%</b></td></tr>
+    </tbody></table></div>
+    <p class="note">* Machine learning was corrected on December 24, 2026. A fixed limit in the program had cut its list to 21,871 predictions, which named 46.6% of the papers with 100.0% right. Without the limit, the list length follows the size of the field, as it already did in the other four. The error was found after the 2025 results were known; the length itself is still chosen from 2024 alone.</p>
+    <h3>2026 so far, papers to late November (forecast from papers up to 2025)</h3>
+    <div class="rt"><table><thead><tr><th scope="col">Field</th><th scope="col">Papers so far</th><th scope="col">Predictions</th><th scope="col">Papers named</th><th scope="col">Came true</th></tr></thead><tbody>
+      <tr><td>Breast cancer</td><td>2,154</td><td>2,174</td><td><b>74.5%</b></td><td><b>73.8%</b></td></tr>
+      <tr><td>Alzheimer's disease</td><td>6,519</td><td>8,258</td><td><b>91.4%</b></td><td><b>72.2%</b></td></tr>
+      <tr><td>Public health*</td><td>8,539</td><td>14,938</td><td><b>94.1%</b></td><td><b>53.8%</b></td></tr>
+      <tr><td>Astronomy</td><td>5,006</td><td>4,190</td><td><b>73.1%</b></td><td><b>87.3%</b></td></tr>
+      <tr><td>Machine learning*</td><td>55,303</td><td>39,792</td><td><b>65.6%</b></td><td><b>91.2%</b></td></tr>
+    </tbody></table></div>
+    <p class="note">The year is not complete, and PubMed labels recent medical papers late, so "came true" is still low in the three medical fields: public health has 14,938 predictions for 8,539 papers so far, and could reach 57% at most. The three lists without a star were made on December 2 and 3, 2026.</p>
+    <p class="note">* Rerun on December 24, 2026. Machine learning: same correction as above; the original list of December 3 held 19,896 predictions, named 35.8% and was right 99.6% of the time. Public health: the first run covered January to June only, because the full year needed too much memory.</p>
   </section>
 
   <section id="v-next" hidden>
@@ -646,12 +673,12 @@ async function impact(){
 }
 for(const id of ["if","iu"])$(id).addEventListener("change",impact);$("iq").addEventListener("input",impact);
 
-const VIEWS=["next","map","look","takeoff","grow","ten","impact","not","gaps","examples"];
+const VIEWS=["results","next","map","look","takeoff","grow","ten","impact","not","gaps","examples"];
 function view(){
   const h=(location.hash||"#map").slice(1),v=VIEWS.includes(h)?h:"map";
   for(const k of VIEWS)$("v-"+k).hidden=k!==v;
   for(const a of $("tabs").querySelectorAll("a")){if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
-  if(["takeoff","grow","ten"].includes(v))return;
+  if(["results","takeoff","grow","ten"].includes(v))return;
   if(v==="next"){nextYear();return}
   if(v==="look"){look();return}if(v==="impact"){impact();return}
   if(!st.d)return;if(v==="map"){search();M1.draw(true)}else if(v==="not")notStudied();else if(v==="examples")examples();else if(v==="gaps")gaps();

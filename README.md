@@ -13,6 +13,8 @@ following year, made only from earlier papers, and checked against the papers th
 - `data/impact.json`: worked examples of single predictions and the studies they named.
 - Fields: `br` breast cancer, `alz` Alzheimer's disease, `ph` public health, `astro` astronomy, `ml` machine learning.
   Years 2017, 2018, 2019 (2019 held out), 2025, and 2026 (forecast made from papers up to 2025).
+- The "How often it is right" tab gives the main-list results for 2025 and 2026 so far. Machine learning was corrected on
+  December 24, 2026 (a fixed list-length limit was removed); the note there gives the earlier numbers.
 - `code/`: the scripts that produce the forecasts and the site data:
   - `cover.py`, `triplemodel.py`: the learned model over concept triples and the greedy cover that builds the list
   - `velocity.py`, `growth_net.py`, `rise_fall_ctx.py`: concepts that rise or fade (history plus hypergraph context)
