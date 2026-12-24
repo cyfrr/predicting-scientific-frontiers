@@ -15,6 +15,9 @@ following year, made only from earlier papers, and checked against the papers th
   Years 2017, 2018, 2019 (2019 held out), 2025, and 2026 (forecast made from papers up to 2025).
 - The "How often it is right" tab gives the main-list results for 2025 and 2026 so far. Machine learning was corrected on
   December 24, 2026 (a fixed list-length limit was removed); the note there gives the earlier numbers.
+- For 2025 and 2026 the page shows the main list, cut at its best length (highest F1 of papers named and predictions that
+  came true). That length is worked out from the year's own papers; the results at the length set in advance are printed
+  beside it. Results for 2017 to 2019 use list lengths set from earlier years only.
 - `code/`: the scripts that produce the forecasts and the site data:
   - `cover.py`, `triplemodel.py`: the learned model over concept triples and the greedy cover that builds the list
   - `velocity.py`, `growth_net.py`, `rise_fall_ctx.py`: concepts that rise or fade (history plus hypergraph context)

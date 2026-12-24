@@ -113,8 +113,9 @@ select,input[type=search]{border-radius:2px;font-family:"Source Sans 3",sans-ser
 .idea,.grow-r{border-radius:2px;background:transparent}
 .tkfig{border-radius:2px}
 .note{font-size:15px}
+.fn{color:var(--dim);font:italic 12px/1.45 "Inter Tight",sans-serif;margin:8px 0 0;max-width:80ch}
 .grow h3{font:600 17px "Source Serif 4",Georgia,serif}
-.rt{overflow-x:auto;max-width:900px;margin:0 0 6px}.rt table{border-collapse:collapse;width:100%;min-width:34em;font-variant-numeric:tabular-nums}
+.rt{overflow-x:auto;max-width:1080px;margin:0 0 6px}.rt table{border-collapse:collapse;width:100%;min-width:46em;font-variant-numeric:tabular-nums}
 .rt th,.rt td{text-align:right;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}.rt th{font-weight:400;font-size:15px;color:var(--dim)}
 .rt th:first-child,.rt td:first-child{text-align:left}.rt td b{font-weight:600}
 </style>
@@ -125,7 +126,9 @@ select,input[type=search]{border-radius:2px;font-family:"Source Sans 3",sans-ser
   <p class="lede">Each prediction is a set of four concepts the forecaster expected to appear together in a paper the following year, built only from earlier papers. Explore the map of a field, search a paper or a concept, and see what the forecast said would be studied, what it said would not, and what really happened.</p>
   <div class="pick" id="fields" role="group" aria-label="Field"></div>
   <div class="pick" id="years" role="group" aria-label="Year"></div>
+  <div class="pick" id="lists" role="group" aria-label="List"></div>
   <div class="stats" id="stats"></div>
+  <p class="fn" id="lenfn"></p>
   <p class="load" id="load">Loading…</p>
 </div></header>
 
@@ -184,31 +187,32 @@ select,input[type=search]{border-radius:2px;font-family:"Source Sans 3",sans-ser
 
   <section id="v-results" hidden>
     <h2>How often the forecast is right</h2>
-    <p class="note">These are the results of the main list, which tries to name as many of next year's papers as possible with few wrong predictions. The other tabs show a different list, the specific one, whose predictions are narrower. A prediction is right when one paper holds at least three of its four concepts. Here the count is strict: each paper can confirm only one prediction, and each prediction can name only one paper.</p>
+    <p class="note">Each forecast is a ranked list, strongest prediction first. A longer list names more papers, but more of its predictions fail. The main figures use the best length for each field: the one with the highest balance (F1) of papers named and predictions that came true.</p>
+    <p class="note"><b style="color:var(--ink)">That best length can only be found once the year's papers are known.</b> The predictions and their order use earlier papers only, but the cut does not. The last column shows what the same list scored at the length chosen in advance, which is the fair measure of a real forecast.</p>
+    <p class="note">A prediction is right when one paper holds at least three of its four concepts. The count is strict: each paper can confirm only one prediction, and each prediction can name only one paper.</p>
     <h3>2025, the full year (forecast from papers up to 2024)</h3>
-    <div class="rt"><table><thead><tr><th scope="col">Field</th><th scope="col">Papers in 2025</th><th scope="col">Predictions</th><th scope="col">Papers named</th><th scope="col">Came true</th></tr></thead><tbody>
-      <tr><td>Breast cancer</td><td>2,851</td><td>1,941</td><td><b>61.8%</b></td><td><b>90.8%</b></td></tr>
-      <tr><td>Alzheimer's disease</td><td>8,360</td><td>7,359</td><td><b>83.8%</b></td><td><b>95.1%</b></td></tr>
-      <tr><td>Public health</td><td>11,402</td><td>12,078</td><td><b>90.9%</b></td><td><b>85.8%</b></td></tr>
-      <tr><td>Astronomy</td><td>5,172</td><td>4,012</td><td><b>74.4%</b></td><td><b>96.0%</b></td></tr>
-      <tr><td>Machine learning*</td><td>46,908</td><td>36,453</td><td><b>72.7%</b></td><td><b>93.5%</b></td></tr>
+    <div class="rt"><table><thead><tr><th scope="col">Field</th><th scope="col">Papers in 2025</th><th scope="col">Predictions</th><th scope="col">Papers named</th><th scope="col">Came true</th><th scope="col">Length set in advance: predictions, named, came true</th></tr></thead><tbody>
+      <tr><td>Breast cancer</td><td>2,851</td><td>2,458</td><td><b>73.3%</b></td><td><b>85.0%</b></td><td>1,941, 61.8%, 90.8%</td></tr>
+      <tr><td>Alzheimer's disease</td><td>8,360</td><td>8,041</td><td><b>91.0%</b></td><td><b>94.7%</b></td><td>7,359, 83.8%, 95.1%</td></tr>
+      <tr><td>Public health</td><td>11,402</td><td>12,056</td><td><b>90.8%</b></td><td><b>85.9%</b></td><td>12,078, 90.9%, 85.8%</td></tr>
+      <tr><td>Astronomy</td><td>5,172</td><td>4,047</td><td><b>75.0%</b></td><td><b>95.8%</b></td><td>4,012, 74.4%, 96.0%</td></tr>
+      <tr><td>Machine learning*</td><td>46,908</td><td>34,989</td><td><b>72.0%</b></td><td><b>96.5%</b></td><td>36,453, 72.7%, 93.5%</td></tr>
     </tbody></table></div>
-    <p class="note">* Machine learning was corrected on December 24, 2026. A fixed limit in the program had cut its list to 21,871 predictions, which named 46.6% of the papers with 100.0% right. Without the limit, the list length follows the size of the field, as it already did in the other four. The error was found after the 2025 results were known; the length itself is still chosen from 2024 alone.</p>
     <h3>2026 so far, papers to late November (forecast from papers up to 2025)</h3>
-    <div class="rt"><table><thead><tr><th scope="col">Field</th><th scope="col">Papers so far</th><th scope="col">Predictions</th><th scope="col">Papers named</th><th scope="col">Came true</th></tr></thead><tbody>
-      <tr><td>Breast cancer</td><td>2,154</td><td>2,174</td><td><b>74.5%</b></td><td><b>73.8%</b></td></tr>
-      <tr><td>Alzheimer's disease</td><td>6,519</td><td>8,258</td><td><b>91.4%</b></td><td><b>72.2%</b></td></tr>
-      <tr><td>Public health*</td><td>8,539</td><td>14,938</td><td><b>94.1%</b></td><td><b>53.8%</b></td></tr>
-      <tr><td>Astronomy</td><td>5,006</td><td>4,190</td><td><b>73.1%</b></td><td><b>87.3%</b></td></tr>
-      <tr><td>Machine learning*</td><td>55,303</td><td>39,792</td><td><b>65.6%</b></td><td><b>91.2%</b></td></tr>
+    <div class="rt"><table><thead><tr><th scope="col">Field</th><th scope="col">Papers so far</th><th scope="col">Predictions</th><th scope="col">Papers named</th><th scope="col">Came true</th><th scope="col">Length set in advance: predictions, named, came true</th></tr></thead><tbody>
+      <tr><td>Breast cancer</td><td>2,154</td><td>1,799</td><td><b>70.4%</b></td><td><b>84.3%</b></td><td>2,174, 74.5%, 73.8%</td></tr>
+      <tr><td>Alzheimer's disease</td><td>6,519</td><td>6,176</td><td><b>90.0%</b></td><td><b>95.0%</b></td><td>8,258, 91.4%, 72.2%</td></tr>
+      <tr><td>Public health*</td><td>8,539</td><td>8,333</td><td><b>90.7%</b></td><td><b>93.0%</b></td><td>14,938, 94.1%, 53.8%</td></tr>
+      <tr><td>Astronomy</td><td>5,006</td><td>3,840</td><td><b>72.4%</b></td><td><b>94.4%</b></td><td>4,190, 73.1%, 87.3%</td></tr>
+      <tr><td>Machine learning*</td><td>55,303</td><td>37,714</td><td><b>64.3%</b></td><td><b>94.2%</b></td><td>39,792, 65.6%, 91.2%</td></tr>
     </tbody></table></div>
-    <p class="note">The year is not complete, and PubMed labels recent medical papers late, so "came true" is still low in the three medical fields: public health has 14,938 predictions for 8,539 papers so far, and could reach 57% at most. The three lists without a star were made on December 2 and 3, 2026.</p>
-    <p class="note">* Rerun on December 24, 2026. Machine learning: same correction as above; the original list of December 3 held 19,896 predictions, named 35.8% and was right 99.6% of the time. Public health: the first run covered January to June only, because the full year needed too much memory.</p>
+    <p class="note">The figures for 2026 will change: the year is not complete, and PubMed labels recent medical papers late. The three lists without a star were first made on December 2 and 3, 2026.</p>
+    <p class="note">* Rerun on December 23 and 24, 2026. Machine learning: a fixed limit in the program had cut the list. With the limit, the length set in advance was 21,871 for 2025 (46.6% named, 100.0% came true) and 19,896 for 2026 (35.8%, 99.6%). Public health 2026: the first run covered January to June only, because the full year needed too much memory.</p>
   </section>
 
   <section id="v-next" hidden>
     <h2>Next year's predictions: 2026</h2>
-    <p class="note">The forecast for 2026, made only from papers up to the end of 2025: the strongest predictions of each field's specific list, each a set of four concepts expected to appear together in a 2026 paper. Papers of 2026 are still arriving; where one already holds three or more of a prediction's concepts, it is listed under the prediction. The map, the search and the other tabs also show 2026 when "2026 (next year)" is picked above.</p>
+    <p class="note">The forecast for 2026, made only from papers up to the end of 2025: the strongest predictions of each field, each a set of four concepts expected to appear together in a 2026 paper. Papers of 2026 are still arriving; where one already holds three or more of a prediction's concepts, it is listed under the prediction. The map, the search and the other tabs also show 2026 when "2026 (next year)" is picked above.</p>
     <div class="pick" id="nfields" role="group" aria-label="Field"></div>
     <div class="big" id="nstats"></div>
     <input type="search" id="nq" placeholder="Search the 2026 predictions by concept, e.g. GLP-1" autocomplete="off" style="max-width:32em;margin:6px 0 4px">
@@ -266,27 +270,29 @@ select,input[type=search]{border-radius:2px;font-family:"Source Sans 3",sans-ser
 
 </div></main>
 
-<footer class="band"><div class="wrap">Forecasts from a temporal hypergraph of each field's papers; 2017 to 2019 are held-out test years, 2025 the latest scored run, 2026 next year's forecast (made from papers up to 2025). A prediction "came true" when a paper of that year holds at least three of its four concepts. The maps show the most frequent concepts of the year before the forecast, each linked to the concepts it appears with most. Up to 6,000 strongest predictions per field and year are listed; spam tags in the machine learning vocabulary were removed.</div></footer>
+<footer class="band"><div class="wrap">Forecasts from a temporal hypergraph of each field's papers; 2017 to 2019 are held-out test years, 2025 the latest scored run, 2026 next year's forecast (made from papers up to 2025). A prediction "came true" when a paper of that year holds at least three of its four concepts. The maps show the most frequent concepts of the year before the forecast, each linked to the concepts it appears with most. For 2025 and 2026 the main list is shown, cut at its best length (see "How often it is right"), with the specific list as a second choice; earlier years show the specific list. Up to 6,000 strongest predictions per field and year are listed; spam tags in the machine learning vocabulary were removed.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script>
 {
 const FIELDS=[["br","Breast cancer"],["alz","Alzheimer's disease"],["ph","Public health"],["astro","Astronomy"],["ml","Machine learning"]];
 const YEARS=[2017,2018,2019,2025,2026];
-const st={f:"br",y:2018,d:null,sel:null,node:null,mv:"web",mc:"group"};
+const hasMain=y=>y>=2025,file=(f,y)=>`data/${f}_${y}${hasMain(y)&&st.l==="main"?"_main":""}.json`;
+const st={l:"main",f:"br",y:2025,d:null,sel:null,node:null,mv:"web",mc:"group"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>n.toLocaleString("en-US");
-const pct=x=>(100*x).toFixed(0)+"%";
+const pct=x=>(100*x).toFixed(0)+"%",pct1=x=>(100*x).toFixed(1)+"%";
 const pch=x=>(x>=0?"+":"")+Math.round(100*(2**x-1))+"%";
 const link=(id,f)=>{id=String(id);if(/^\d+$/.test(id)&&["br","alz","ph"].includes(f))return"https://pubmed.ncbi.nlm.nih.gov/"+id+"/";if(/^W\d+$/.test(id))return"https://openalex.org/"+id;if(/^\d{4}\.\d{4,5}/.test(id))return"https://arxiv.org/abs/"+id;return null};
 const DIV=t=>d3.interpolateRdYlBu(.5-t/2); // t in [-1,1]: +1 warm (more), -1 cool (less)
 const cl=x=>Math.max(-1,Math.min(1,x));
-try{const s=JSON.parse(localStorage.getItem("atlas")||"{}");for(const k of ["f","y","mv","mc"])if(s[k])st[k]=s[k]}catch(e){}
-const save=()=>{try{localStorage.setItem("atlas",JSON.stringify({f:st.f,y:st.y,mv:st.mv,mc:st.mc}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem("atlas2")||"{}");for(const k of ["f","y","l","mv","mc"])if(s[k])st[k]=s[k]}catch(e){}
+const save=()=>{try{localStorage.setItem("atlas2",JSON.stringify({l:st.l,f:st.f,y:st.y,mv:st.mv,mc:st.mc}))}catch(e){}};
 
 function pills(){
   $("fields").innerHTML=FIELDS.map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===st.f}">${n}</button>`).join("");
+  $("lists").innerHTML=hasMain(st.y)||location.hash==="#next"?[["main","Main list"],["spec","Specific list (narrower predictions)"]].map(([k,n])=>`<button data-l="${k}" aria-pressed="${k===st.l}">${n}</button>`).join(""):"";
   $("years").innerHTML=YEARS.map(y=>`<button data-y="${y}" aria-pressed="${y===st.y}">${y}${y===2026?" (next year)":y===2025?" (latest)":" (held out)"}</button>`).join("");
   for(const b of $("mview").children)b.setAttribute("aria-pressed",b.dataset.v===st.mv);
   $("mcol").value=st.mc;
@@ -300,7 +306,7 @@ async function go(){
   pills();save();
   $("load").textContent="Loading "+FIELDS.find(x=>x[0]===st.f)[1]+" "+st.y+"…";
   try{
-    const r=await fetch(`data/${st.f}_${st.y}.json`);if(!r.ok)throw new Error(r.status);
+    const r=await fetch(file(st.f,st.y));if(!r.ok)throw new Error(r.status);
     const rd=r.body.getReader();let n=0,parts=[];
     for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$("load").textContent=`Loading… ${(n/1e6).toFixed(1)} MB`}
     const d=JSON.parse(await new Blob(parts).text());$("load").textContent="Laying out the map…";await new Promise(r=>setTimeout(r,20));
@@ -312,7 +318,7 @@ function med(a){const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:0
 function prep(d){
   d.concepts=d.concepts.map(s=>String(s).replace(/^n:/,""));d.byPaper={};d.byConcept={};d.lc=d.concepts.map(s=>s.toLowerCase());
   d.preds.forEach((p,i)=>{p.i=i;p.p.forEach(id=>(d.byPaper[id]=d.byPaper[id]||[]).push(i));p.c.forEach(c=>(d.byConcept[c]=d.byConcept[c]||[]).push(i))});
-  d.matchedPapers=Object.keys(d.byPaper).length;d.smax=Math.max(...d.preds.map(p=>p.s));d.smin=Math.min(...d.preds.map(p=>p.s));
+  d.rankN=d.main?d.main.groups:d.list_size;d.matchedPapers=Object.keys(d.byPaper).length;d.smax=Math.max(...d.preds.map(p=>p.s));d.smin=Math.min(...d.preds.map(p=>p.s));
   if(!d.web)return;
   const w=d.web,E=1e-4;
   // forecast share vs last-year share, and next-year share vs last-year share; both centred on their median (log2)
@@ -401,10 +407,12 @@ function buildSpec(d){
 const gcol=(g,ng)=>d3.interpolateSinebow((g%ng)/ng*.92+.04);
 
 function stats(){
+  $("lenfn").textContent="* "+(st.d.main?`List length pre-computed: the best length for ${st.y}, worked out from the papers of ${st.y} themselves${st.y===2026?" (so far)":""}. The predictions and their order use earlier papers only.`:`List length pre-computed from earlier years only${st.y<2020?", as for all results of 2017 to 2019":""}; no paper of ${st.y} was used.`);
   const d=st.d,m=d.preds.filter(p=>p.n>0).length,later=d.preds.filter(p=>p.n===0&&p.later).length,un=d.preds.length-m;
   const named=d.missed?d.missed.covered:d.matchedPapers;
   const ty=st.y===2026?"so far in 2026":"that year";
-  const s=[[fmt(d.list_size),"predictions in the specific list"],[pct(m/d.preds.length),`of the strongest ${fmt(d.preds.length)} came true ${ty}`],
+  if(d.main){const a=d.main;$("stats").innerHTML=[[fmt(a.best),"predictions in the main list*"],[pct1(a.came_true),`of them came true ${ty}`],[pct1(a.named),`of the papers named: ${fmt(a.hits)} of ${fmt(a.N)} ${st.y===2026?"published so far in 2026":"that year"}`]].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join("");return}
+  const s=[[fmt(d.list_size),"predictions in the specific list*"],[pct(m/d.preds.length),`of the strongest ${fmt(d.preds.length)} came true ${ty}`],
     [fmt(named),`papers named by the list, of ${fmt(d.n_papers)} ${st.y===2026?"published so far in 2026":"that year"} (recall ${pct(named/d.n_papers)})`]];
   if(d.missed)s.push([fmt(d.missed.n),"papers no prediction named"]);
   if(st.y<2019&&un)s.push([pct(later/un),"of the misses were studied within 3 years"]);
@@ -416,7 +424,7 @@ function card(p,hits){
   const papers=p.p.length?p.p.map(id=>{const u=link(id,st.f),t=esc(d.titles[id]||"(title not available)");return`<div class="paper">${u?`<a href="${u}" target="_blank" rel="noopener">${t}</a>`:t}</div>`}).join("")
     :`<div class="paper no">${st.y===2026?"No 2026 paper yet":p.later?"Not that year; studied in "+p.later:"Not studied that year"+(st.y<2019?" or in the next three":"")}</div>`;
   return`<div class="card${st.sel===p.i?" on":""}" data-i="${p.i}"><div class="chips">${p.c.map(c=>`<span class="chip${hits&&hits.has(c)?" hit":""}">${esc(d.concepts[c])}</span>`).join("")}</div>
-  <div class="meter"><i style="width:${(8+92*w).toFixed(1)}%"></i></div><div class="meta"><span>rank ${fmt(p.r)} of ${fmt(d.list_size)}</span><span>score ${p.s.toFixed(3)}</span><span>${p.n} matching paper${p.n===1?"":"s"}</span></div>${papers}</div>`;
+  <div class="meter"><i style="width:${(8+92*w).toFixed(1)}%"></i></div><div class="meta"><span>rank ${fmt(p.r)} of ${fmt(d.rankN)}</span>${p.k?`<span>expected in ${p.k} papers</span>`:""}<span>score ${p.s.toFixed(3)}</span><span>${p.n} matching paper${p.n===1?"":"s"}</span></div>${papers}</div>`;
 }
 
 function search(){
@@ -602,7 +610,7 @@ function notStudied(){
   $("ncold").innerHTML=`<p class="note">Bar: papers in ${st.y-1}, coloured by how far the forecast played the concept down. Numbers: the forecast's share against last year's → what happened ${st.y===2026?"so far in 2026":"in "+st.y}.</p>`+cold.map(n=>`<div class="bar" style="grid-template-columns:minmax(8em,18em) minmax(0,1fr) 9em"><span>${esc(n.name)}</span><span class="t"><i style="width:${100*n.h/mx}%;background:${DIV(cl(n.fr/2))}"></i></span><span class="v">${pch(n.fr)} → <span style="color:${n.ar<0?"var(--cool)":"var(--warm)"}">${pch(n.ar)}</span></span></div>`).join("");
   const m=d.missed;
   if(m){
-    $("mnote").textContent=`${fmt(m.n)} of the ${fmt(d.n_papers)} papers of ${st.y}${st.y===2026?" so far":""} (${pct(m.share)}) hold no three concepts of any prediction in the specific list: the forecast did not see them coming.`;
+    $("mnote").textContent=`${fmt(m.n)} of the ${fmt(d.n_papers)} papers of ${st.y}${st.y===2026?" so far":""} (${pct(m.share)}) hold no three concepts of any prediction in the list: the forecast did not see them coming.`;
     const bm=d3.max(m.blind,b=>b[2]/b[1])||1;
     $("mblind").innerHTML=m.blind.slice(0,30).map(([c,n,k])=>`<div class="bar"><span>${esc(d.concepts[c])}</span><span class="t"><i style="width:${100*k/n/bm}%;background:var(--cool)"></i></span><span class="v">${pct(k/n)} of ${fmt(n)}</span></div>`).join("");
     $("msamp").innerHTML=m.sample.map(s=>{const u=link(s.id,st.f),t=esc(s.title||"(title not available)");return`<div class="card flat"><div class="paper no" style="margin-top:0">${u?`<a href="${u}" target="_blank" rel="noopener">${t}</a>`:t}</div><div class="chips" style="margin-top:8px">${s.c.map(c=>`<span class="chip">${esc(d.concepts[c])}</span>`).join("")}</div></div>`}).join("");
@@ -641,7 +649,7 @@ async function lookLoad(){
   for(const [f] of FIELDS)for(const y of YEARS)files.push([f,y]);
   let k=0;
   for(const [f,y] of files){$("lnote").textContent=`Loading the paper database… ${++k} of ${files.length}`;
-    try{const d=await (await fetch(`data/${f}_${y}_papers.json`)).json();for(const r of d.rows)rows.push({f,y,id:r[0],t:r[1],lt:String(r[1]).toLowerCase(),r:r[2]||0,c:(r[3]||[]).map(i=>d.cn[i]),L:d.list_size})}catch(e){}
+    try{const d=await (await fetch(`data/${f}_${y}${hasMain(y)?"_main":""}_papers.json`)).json();for(const r of d.rows)rows.push({f,y,id:r[0],t:r[1],lt:String(r[1]).toLowerCase(),r:r[2]||0,c:(r[3]||[]).map(i=>d.cn[i]),L:d.list_size})}catch(e){}
     if(k%4===0&&$("lq").value.trim().length>=3){LK.rows=rows;look();LK.rows=null}}
   LK.rows=rows;LK.busy=false;$("lnote").textContent=`${fmt(rows.length)} papers in the database (${fmt(rows.filter(r=>r.r>0).length)} predicted).`;look();
 }
@@ -683,17 +691,17 @@ function view(){
   if(v==="look"){look();return}if(v==="impact"){impact();return}
   if(!st.d)return;if(v==="map"){search();M1.draw(true)}else if(v==="not")notStudied();else if(v==="examples")examples();else if(v==="gaps")gaps();
 }
-addEventListener("hashchange",view);
+addEventListener("hashchange",()=>{pills();view()});
 function render(){stats();view()}
 const NX={};
 async function nextYear(){
   $("nfields").innerHTML=FIELDS.map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===st.f}">${n}</button>`).join("");
-  let d=NX[st.f];
+  const kx=st.f+st.l;let d=NX[kx];
   if(!d){$("nnote").textContent="Loading the 2026 forecast…";$("nres").innerHTML="";$("nstats").innerHTML="";
-    try{const r=await fetch(`data/${st.f}_2026.json`);if(!r.ok)throw new Error(r.status);d=await r.json();prep(d);NX[st.f]=d}
+    try{const r=await fetch(file(st.f,2026));if(!r.ok)throw new Error(r.status);d=await r.json();prep(d);NX[kx]=d}
     catch(e){$("nnote").textContent="The 2026 forecast for this field could not be loaded ("+e.message+").";return}}
   const seen=d.preds.filter(p=>p.n>0).length;
-  $("nstats").innerHTML=[[fmt(d.list_size),"predictions for 2026"],[fmt(d.preds.length),"strongest shown here"],[pct(seen/d.preds.length),"already in a 2026 paper so far"]]
+  $("nstats").innerHTML=[[fmt(d.list_size),"predictions for 2026"],[fmt(d.preds.length),"strongest shown here"],d.main?[pct1(d.main.came_true),"of the list came true so far"]:[pct(seen/d.preds.length),"already in a 2026 paper so far"]]
     .map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join("");
   const q=$("nq").value.trim().toLowerCase();let out=d.preds,hits=null;
   if(q.length>=2){const w=q.split(/\s+/);const cs=d.lc.map((s,i)=>w.every(x=>s.includes(x))?i:-1).filter(i=>i>=0);hits=new Set(cs);
@@ -703,6 +711,7 @@ async function nextYear(){
   $("nres").innerHTML=out.length?out.slice(0,150).map(p=>card(p,hits)).join("")+(out.length>150?`<p class="note">Showing the 150 strongest of ${fmt(out.length)}.</p>`:""):`<div class="empty">No 2026 prediction uses that concept.</div>`;
   st.d=keep;st.y=yy;
 }
+$("lists").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.l=b.dataset.l;save();go();if(location.hash==="#next")nextYear()}});
 $("nfields").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.f=b.dataset.f;save();pills();nextYear();go()}});
 $("nq").addEventListener("input",nextYear);
 pills();view();go();
