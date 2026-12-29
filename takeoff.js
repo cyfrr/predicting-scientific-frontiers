@@ -1,7 +1,7 @@
 // Takeoff chart: papers per year on one real topic, the year the model flagged it
 // as rising (backtest, data up to that year only) and the year it took off
 // (first year with at least three times the papers of the flag year).
-// Source: both forecaster versions (owner D248): scripts/takeoff.py (diary R542, R577) and scripts/rise_fall_ctx.py (R583); the page does not say which.
+// Source: the project's two forecasting programs, each reading only papers up to the year of the call.
 {
 const FN={ml:"Machine learning",alz:"Alzheimer's disease",br:"Breast cancer",ph:"Public health",astro:"Astronomy"};
 const RAW=[
@@ -35,7 +35,6 @@ const RAW=[
 ["br", "Tumour immune microenvironment", 2018, 16, 1412, [19, 31, 21, 29, 63, 55, 56, 66, 100, 127], "The immune cells around a tumour decide how well immunotherapy works; labs can plan the tissue tests that measure them."],
 ["br", "Immune cell infiltration", 2018, 14, 1412, [4, 9, 8, 17, 33, 41, 45, 41, 85, 118], "How many immune cells enter a tumour predicts response to treatment; pathology services can prepare to score it."],
 ["br", "Deep learning", 2021, 73, 1401, [8, 14, 8, 9, 13, 27, 40], "AI that reads mammograms and tissue slides; screening programmes can plan for it and train staff."],
-["ph", "Pandemic preparedness", 2019, 85, 5397, [29, 32, 14, 431, 207, 32, 20, 67, 95], "Flagged from papers up to 2019, the year before COVID-19; health agencies could have checked their plans and stockpiles."],
 ["ph", "Oral PrEP", 2019, 19, 5397, [9, 20, 8, 11, 10, 25, 23, 39, 61], "Pills that prevent HIV; health departments can plan clinics, supply and outreach before demand rises."],
 ["ph", "PrEP access", 2017, 523, 5255, [5, 10, 9, 17, 30, 14, 24, 31, 26, 29, 45], "Getting HIV prevention pills to the people who need them; clinics can plan outreach and supply."],
 ["astro", "JWST (James Webb Space Telescope)", 2016, 95, 1282, [21, 20, 11, 23, 29, 29, 31, 28, 99, 169, 229, 254], "Flagged six years before the telescope's first images; universities could train the people who would analyse its data."],
@@ -47,7 +46,7 @@ const RAW=[
 ["astro", "NANOGrav", 2022, 11, 1411, [16, 19, 9, 59, 31, 18], "Flagged the year before NANOGrav reported evidence for a background of gravitational waves; observatories can plan follow-up time."],
 ["astro", "Cosmological tensions", 2020, 32, 1295, [19, 41, 22, 27, 36, 54, 67, 69], "Disagreements in how fast the universe expands drive new surveys; agencies can plan which ones to fund."],
 ];
-// Fading examples (owner D241; hypergraph model, diary R583): flagged in the bottom tenth, counts from two years before the flag.
+// Fading examples: flagged in the bottom tenth, counts from two years before the flag.
 const FADE=[
 ["ml", "Gibbs sampler", 2018, 268, 3583, [11, 12, 19, 8, 10, 11, 7, 13, 18, 10], "An older sampling method lost ground as the field grew around deep learning; courses can update what they teach in time."],
 ["ml", "Hinge loss", 2018, 210, 3583, [9, 4, 18, 15, 15, 9, 12, 8, 13, 6], "The loss function of older support-vector methods kept losing ground to deep learning; courses can update what they teach in time."],
@@ -63,9 +62,6 @@ const FADE=[
 ["astro", "GW150914 (first gravitational wave)", 2016, 16, 1282, [0, 1, 42, 6, 4, 3, 3, 0, 2, 2, 3, 1], "The first gravitational-wave detection drew 42 papers in 2016; the field then moved on to newer events, as the forecast expected."],
 ];
 const RISE_C="#6ea8fe",FADE_C="#ff7a45";
-// accuracy per field, forecasts for 2017 to 2019 (diary R583, hypergraph model): rising flags that grew, fading flags that shrank, and all topics
-// D250: one measure: flags of 2016-2018 that came true in any of the next five years (rising: share +25% or more; fading: -20% or more), with all concepts (diary R585)
-const FACC={br:[67,39,94,78],alz:[63,35,91,73],ph:[67,42,97,87],astro:[57,38,90,74],ml:[40,28,91,75]};
 const low=t=>/^[A-Z][a-z]/.test(t)?t[0].toLowerCase()+t.slice(1):t;
 const rankTxt=(rk,of)=>of?rk.toLocaleString()+" of "+of.toLocaleString():(rk===1?"first":rk.toLocaleString());
 const TK=RAW.map(([f,t,flag,rk,of,n,why])=>{const y=n.map((_,k)=>flag-2+k),b=n[2],ti=n.findIndex((v,k)=>k>2&&v>=3*b);
@@ -77,42 +73,39 @@ const TK=RAW.map(([f,t,flag,rk,of,n,why])=>{const y=n.map((_,k)=>flag-2+k),b=n[2
 function rank(rk,of){return of?`${rk.toLocaleString()} of ${of.toLocaleString()}`:(rk===1?"first of all":rk.toLocaleString()+" of all")}
 const root=document.getElementById("v-takeoff");
 if(root){
- root.innerHTML=`<h2 id="tkhead"></h2>
- <p class="note" id="tknote"></p>
- <div class="pick" id="tkpick" role="group" aria-label="Topic" style="margin-top:8px"></div>
- <figure class="tkfig"><svg id="tksvg" viewBox="0 0 760 380" role="img"></svg><div class="tktip" id="tktip" hidden></div></figure>
- <p class="tkpay" id="tkpay"></p>
- <details class="tktab"><summary>Table</summary><div id="tktab"></div></details>`;
+ root.innerHTML=`<div id="tkpick" role="group" aria-label="Topic"></div>
+ <div><figure class="tkfig"><svg id="tksvg" viewBox="0 0 760 380" role="img"></svg><div class="tktip" id="tktip" hidden></div></figure><p id="tkpay"></p></div>`;
  const pick=root.querySelector("#tkpick"),svg=root.querySelector("#tksvg"),tip=root.querySelector("#tktip");
- // owner D241: no field picker of its own; the tab follows the page's field buttons (#fields, st.f)
- // the page keeps its state inside a block (st is not global), so read the pressed field button
+ // the page's control bar picks the field; it sends "field" when it changes
  const pageField=()=>{const b=document.querySelector('#fields button[aria-pressed="true"]');return b&&FN[b.dataset.f]?b.dataset.f:"br"};
- function header(fk){const a=FACC[fk];
-  root.querySelector("#tkhead").textContent=`${FN[fk]}: within five years of the flag, ${a[0]}% of topics flagged as rising grew by a quarter or more (${a[1]}% of all topics), and ${a[2]}% of those flagged as fading lost a fifth or more (${a[3]}%).`;
-  root.querySelector("#tknote").innerHTML=`Each year the model read only the papers published up to then, both each topic's own past and how the topics it appears with were moving, and flagged the tenth of topics it expected to grow fastest (<span style="color:${RISE_C}">\u25B2 rise</span>) and the tenth it expected to shrink most (<span style="color:${FADE_C}">\u25BC fade</span>). Across all topics in ${FN[fk].toLowerCase().replace("alzheimer's","Alzheimer's")}, ${a[1]}% grew and ${a[3]}% shrank. A rising topic "took off" in the first year with at least three times the papers of its flag year; a fading topic "faded" in the first year with half or fewer.`}
- function topics(fk){pick.innerHTML="";header(fk);TK.forEach((e,i)=>{if(e.fk!==fk)return;const b=document.createElement("button");b.dataset.i=i;
-  b.innerHTML=`<span style="color:${e.dir==="up"?RISE_C:FADE_C}">${e.dir==="up"?"\u25B2 rise":"\u25BC fade"}</span> ${e.t}`;b.onclick=()=>draw(i);pick.appendChild(b)})}
+ let shown="";
+ function topics(fk){if(shown===fk)return;shown=fk;pick.innerHTML="";pick.scrollTop=0;TK.forEach((e,i)=>{if(e.fk!==fk)return;const b=document.createElement("button");b.dataset.i=i;
+  b.innerHTML=`<span style="color:${e.dir==="up"?RISE_C:FADE_C}" aria-label="${e.dir==="up"?"rise":"fade"}">${e.dir==="up"?"\u25B2":"\u25BC"}</span><span>${e.t}</span>`;b.onclick=()=>draw(i);pick.appendChild(b)})}
+let last=0;
  const NS="http://www.w3.org/2000/svg";
  function el(n,a,txt){const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);if(txt!=null)x.textContent=txt;svg.appendChild(x);return x}
  function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of[1,1.5,2,2.5,3,4,5,6,8,10])if(m*p>=v)return m*p}
  function draw(i){
-  const e=TK[i],C=e.dir==="up"?RISE_C:FADE_C,up=e.dir==="up";topics(e.fk);[...pick.children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===i));svg.innerHTML="";
-  const L=56,R=28,T=58,B=40,W=760-L-R,H=380-T-B;
-  const x0=e.y[0],x1=e.y[e.y.length-1],ym=4*niceMax(Math.max(...e.n)*1.08/4);
+  const e=typeof i==="number"?TK[i]:i,C=e.dir==="up"?RISE_C:FADE_C,up=e.dir==="up";topics(e.fk);[...pick.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.i===String(i)));svg.innerHTML="";
+  const VW=root.clientWidth&&root.clientWidth<560?430:760,L=VW<760?40:56,R=VW<760?16:28,T=58,B=40,W=VW-L-R;svg.setAttribute("viewBox",`0 0 ${VW} 380`);last=i;const H=380-T-B;
+  const x0=e.y[0],x1=e.until||e.y[e.y.length-1],dec=e.unit?1:0,num=v=>v.toLocaleString("en-US",{maximumFractionDigits:dec,minimumFractionDigits:dec}),ym=4*niceMax(Math.max(...e.n)*1.08/4);
   const X=y=>L+(y-x0)/(x1-x0)*W,Y=v=>T+H-v/ym*H;
   const fi=e.y.indexOf(e.flag),base=e.n[fi];
-  const ti=e.y.findIndex((y,k)=>k>fi&&(up?e.n[k]>=3*base:e.n[k]<=base/2)),took=e.y[ti];
-  svg.setAttribute("aria-label",`${e.t}: papers per year from ${x0} to ${x1}. Model flagged it in ${e.flag}; it ${up?"took off":"faded"} in ${took}.`);
-  for(let k=0;k<=4;k++){const v=ym*k/4,yy=Y(v);el("line",{x1:L,x2:L+W,y1:yy,y2:yy,stroke:"#22262c","stroke-width":1});el("text",{x:L-8,y:yy+4,"text-anchor":"end",fill:"#98a1ab","font-size":12},Math.round(v).toLocaleString())}
-  e.y.forEach(y=>{if((x1-y)%2===0)el("text",{x:X(y),y:T+H+22,"text-anchor":"middle",fill:"#98a1ab","font-size":12},y)});
-  el("text",{x:L,y:T-40,fill:"#98a1ab","font-size":12},"Papers per year");
+  const ti=e.call?-1:e.y.findIndex((y,k)=>k>fi&&(up?e.n[k]>=3*base:e.n[k]<=base/2)),took=e.y[ti];
+  svg.setAttribute("aria-label",`${e.t}: papers per year from ${x0} to ${x1}. Model flagged it in ${e.flag}${ti<0?"":`; it ${up?"took off":"faded"} in ${took}`}.`);
+  for(let k=0;k<=4;k++){const v=ym*k/4,yy=Y(v);el("line",{x1:L,x2:L+W,y1:yy,y2:yy,stroke:"#22262c","stroke-width":1});el("text",{x:L-8,y:yy+4,"text-anchor":"end",fill:"#98a1ab","font-size":12},ym<10&&dec?num(v):Math.round(v).toLocaleString())}
+  e.y.forEach(y=>{if((x1-y)%(x1-x0>8&&VW<760?3:x1-x0>8?2:1)===0)el("text",{x:X(y),y:T+H+22,"text-anchor":"middle",fill:"#98a1ab","font-size":12},y)});
+  el("text",{x:L,y:T-40,fill:"#98a1ab","font-size":12},e.unit||"Papers per year");
+  if(e.until&&e.until>e.y[e.y.length-1]){const a=X(e.y[e.y.length-1]);el("rect",{x:a,y:T,width:L+W-a,height:H,fill:C,opacity:.09});el("text",{x:(a+L+W)/2,y:T+H/2,"text-anchor":"middle",fill:C,"font-size":15,"font-weight":600},up?"Expected to rise":"Expected to fade");el("text",{x:(a+L+W)/2,y:T+H/2+20,"text-anchor":"middle",fill:"#98a1ab","font-size":13},"not yet known")}
+  if(e.means)for(const [a,b,v,c] of e.means)el("line",{x1:X(a),x2:X(b),y1:Y(v),y2:Y(v),stroke:c?C:"#98a1ab","stroke-width":2,"stroke-dasharray":"3 4"});
   // flag line and label (label sits above the plot, clear of the data line)
   el("line",{x1:X(e.flag),x2:X(e.flag),y1:T-16,y2:T+H,stroke:"#eef1f4","stroke-width":1.5,"stroke-dasharray":"5 4"});
   el("text",{x:X(e.flag)+8,y:T-22,fill:"#eef1f4","font-size":13,"font-weight":600},up?"Model predicted the rise here":"Model predicted the fall here");
-  el("text",{x:X(e.flag)+8,y:T-6,fill:"#98a1ab","font-size":12},`${e.flag}, ranked ${e.rank}`);
+  el("text",{x:X(e.flag)+8,y:T-6,fill:"#98a1ab","font-size":12},e.call||`${e.flag}, ranked ${e.rank}`);
   // data line
   el("path",{d:e.y.map((y,k)=>(k?"L":"M")+X(y)+","+Y(e.n[k])).join(""),fill:"none",stroke:C,"stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"});
   e.y.forEach((y,k)=>el("circle",{cx:X(y),cy:Y(e.n[k]),r:k===fi||k===ti?5:3,fill:k===fi||k===ti?C:"#0c0e11",stroke:C,"stroke-width":2}));
+  if(ti>=0){
   // takeoff label: first candidate box that touches neither the data line, the flag line nor the frame
   const tx=X(took),ty=Y(e.n[ti]),l1=up?"Topic took off here":"Topic faded here",l2=up?`${took}: ${e.n[ti].toLocaleString()} papers, ${(e.n[ti]/base).toFixed(1)}× the flag year`:`${took}: ${e.n[ti].toLocaleString()} papers, down from ${base} in the flag year`;
   const bw=Math.max(l1.length*7.4,l2.length*6.6)+6,bh=34;
@@ -131,21 +124,21 @@ if(root){
   }
   // redraw the marked points over the leader
   [fi,ti].forEach(k=>el("circle",{cx:X(e.y[k]),cy:Y(e.n[k]),r:5,fill:C,stroke:"#0c0e11","stroke-width":2}));
+  }
   // hover layer
   const cross=el("line",{y1:T,y2:T+H,stroke:"#5b636d","stroke-width":1,visibility:"hidden"});
   const hit=el("rect",{x:L,y:T,width:W,height:H,fill:"transparent"});
-  hit.addEventListener("pointermove",ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*760;
+  hit.addEventListener("pointermove",ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*VW;
    let k=Math.round((px-L)/W*(x1-x0));k=Math.max(0,Math.min(e.y.length-1,k));
    cross.setAttribute("x1",X(e.y[k]));cross.setAttribute("x2",X(e.y[k]));cross.setAttribute("visibility","visible");
-   tip.hidden=false;tip.innerHTML=`<b>${e.y[k]}</b><br>${e.n[k].toLocaleString()} papers`;
-   tip.style.left=(X(e.y[k])/760*100)+"%";tip.style.top=(Y(e.n[k])/380*100)+"%"});
+   tip.hidden=false;tip.innerHTML=`<b>${e.y[k]}</b><br>${e.unit?num(e.n[k])+" in 1,000 papers"+(e.c?` (${e.c[k].toLocaleString()} papers)`:""):e.n[k].toLocaleString()+" papers"}`;
+   tip.style.left=(X(e.y[k])/VW*100)+"%";tip.style.top=(Y(e.n[k])/380*100)+"%"});
   hit.addEventListener("pointerleave",()=>{tip.hidden=true;cross.setAttribute("visibility","hidden")});
   root.querySelector("#tkpay").textContent=e.pay;
-  root.querySelector("#tktab").innerHTML="<table><tr><th>Year</th><th>Papers</th></tr>"+e.y.map((y,k)=>`<tr><td>${y}${y===e.flag?" (flagged)":y===took?(up?" (took off)":" (faded)"):""}</td><td>${e.n[k]}</td></tr>`).join("")+"</table>";
  }
  const first=fk=>{const i=TK.findIndex(e=>e.fk===fk);return i<0?0:i};
+ window.STORIES=TK;window.drawTopic=draw;
  draw(first(pageField()));
- const fb=document.getElementById("fields");
- if(fb)fb.addEventListener("click",ev=>{if(ev.target.closest("button"))setTimeout(()=>draw(first(pageField())),0)});
+ document.addEventListener("field",ev=>draw(first(ev.detail)));
 }
 }
