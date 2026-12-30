@@ -8,7 +8,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
 <header>
@@ -83,7 +83,7 @@
     <div class="after"><button class="btn" id="pmore">Show 100 more</button></div>
     <p class="fine" id="pfoot"></p>
     <div id="plock"><p class="fine">In the main list each paper can confirm one prediction, and each prediction can name one paper. A specific prediction comes true when any paper matches it. The order of the list and the cutoff are both scored, on papers known by January 15, 2028.</p>
-    <p class="fine hash">Fingerprint of the locked file (SHA-256): <span id="phash"></span></p></div>
+    <p class="fine hash">Fingerprint of the locked file (SHA-256): <span id="phash"></span><br>Published on Zenodo before the year began, with the scoring rules and a time stamp: <a href="https://doi.org/10.5281/zenodo.25764810" target="_blank" rel="noopener">doi.org/10.5281/zenodo.25764810</a></p></div>
   </section>
 
   <section id="v-concepts" hidden>
@@ -101,7 +101,7 @@
     </div>
     <div class="after"><button class="btn" id="cmore">Show 50 more</button></div>
     <p class="fine" id="cfoot"></p>
-    <p class="fine hash" id="clock">Fingerprint of the locked file (SHA-256): <span id="chash"></span></p>
+    <p class="fine hash" id="clock">Fingerprint of the locked file (SHA-256): <span id="chash"></span><br>Published on Zenodo before the year began: <a href="https://doi.org/10.5281/zenodo.25764810" target="_blank" rel="noopener">doi.org/10.5281/zenodo.25764810</a></p>
   </section>
 
   <section id="v-map" hidden>
@@ -163,7 +163,7 @@
       <li><div class="glyph big">1 : 1</div><div><h3>Making the score strict</h3><p>At first many predictions could claim the same paper, and long lists looked better than they were. Now each paper confirms one prediction, and each prediction names one paper.</p></div></li>
       <li><div class="glyph big">2019</div><div><h3>Testing on a hidden year</h3><p>The model learns which groups of concepts return and builds a list that covers the coming year. Its settings were fixed on earlier years, and 2019 stayed out of sight until the design was finished.</p></div></li>
       <li><div class="glyph big">3D</div><div><h3>From lists to directions</h3><p>A second list was built for narrower, bolder predictions, and a second forecast for concepts that rise and fade. The maps came from asking what the whole forecast looks like at once.</p></div></li>
-      <li><div class="glyph big">2027</div><div><h3>Locking the future</h3><p>In December 2026 the forecast for the next year was finished, given a fingerprint and time-stamped, so any later change would show. You can <a href="#predictions" data-go="predictions" data-set="l:spec,yy:2027">read what it expects of 2027</a> and check it yourself as the papers arrive.</p></div></li>
+      <li><div class="glyph big">2027</div><div><h3>Locking the future</h3><p>In December 2026 the forecast for the next year was finished, given a fingerprint, time-stamped and <a href="https://doi.org/10.5281/zenodo.25764810" target="_blank" rel="noopener">published on Zenodo</a>, so any later change would show. You can <a href="#predictions" data-go="predictions" data-set="l:spec,yy:2027">read what it expects of 2027</a> and check it yourself as the papers arrive.</p></div></li>
     </ol>
   </section>
 
@@ -175,7 +175,7 @@
   <a id="next" href="#start"></a>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-<script src="app.js?v=30"></script>
-<script src="takeoff.js?v=30"></script>
+<script src="app.js?v=31"></script>
+<script src="takeoff.js?v=31"></script>
 </body>
 </html>

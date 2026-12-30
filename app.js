@@ -48,7 +48,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(!
 
 /* ---------- data ---------- */
 const CACHE={};
-async function getJSON(url){if(!CACHE[url]){CACHE[url]=fetch(url+"?v=30").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});CACHE[url].catch(()=>delete CACHE[url])}return CACHE[url]}
+async function getJSON(url){if(!CACHE[url]){CACHE[url]=fetch(url+"?v=31").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});CACHE[url].catch(()=>delete CACHE[url])}return CACHE[url]}
 async function loadYear(){const url=file(st.f,st.y),d=await getJSON(url);if(!d.byPaper)prep(d);return d}
 const stat=a=>a.map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join("");
 const fail=(what,e)=>`${what} could not be loaded (${e.message}). Reload the page to try again.`;

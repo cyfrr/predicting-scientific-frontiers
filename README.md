@@ -4,7 +4,8 @@ Website: https://cyfrr.github.io/predicting-scientific-frontiers/
 
 Which ideas will researchers bring together next year? This project answers before the papers exist. It reads the papers of
 a field, links the concepts they share, and names the combinations expected next. Each prediction is a set of four concepts,
-made only from earlier papers and checked against the papers that really appeared. The predictions for 2027 are locked.
+made only from earlier papers and checked against the papers that really appeared. The predictions for 2027 are locked
+and published on Zenodo with their scoring rules and a time stamp: [doi.org/10.5281/zenodo.25764810](https://doi.org/10.5281/zenodo.25764810).
 
 From papers up to 2017 alone it ranks abemaciclib third of 1,470 breast cancer topics to rise, when 11 papers in the sample mentioned
 it. In 2025 a trial of 5,637 patients showed that the drug saves lives in early breast cancer
